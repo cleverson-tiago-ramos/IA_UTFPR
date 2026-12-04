@@ -1,0 +1,60 @@
+$light-theme: (
+  app-bg: #f6f7fb,
+  sidebar-bg: #fff,
+  topbar-bg: rgb(255 255 255 / 90%),
+  surface: #fff,
+  surface-muted: #fafbfe,
+  surface-hover: #f2f3f8,
+  text-primary: #202338,
+  text-secondary: #72768b,
+  text-tertiary: #a0a4b5,
+  border-subtle: #e9eaf1,
+  border-strong: #dfe1ea,
+  accent: #6654d9,
+  accent-soft: #f0edff,
+  focus-ring: #7768e8,
+  avatar-bg: #f0edff,
+  avatar-border: #e1dcff,
+  avatar-text: #5d4bc8,
+  hero-bg: linear-gradient(112deg, #24214c 0%, #413b82 55%, #5b4db0 100%),
+  hero-border: #413b82,
+);
+
+$dark-theme: (
+  app-bg: #11131c,
+  sidebar-bg: #171923,
+  topbar-bg: rgb(23 25 35 / 92%),
+  surface: #1a1d29,
+  surface-muted: #171923,
+  surface-hover: #232635,
+  text-primary: #eff0f8,
+  text-secondary: #a2a6b8,
+  text-tertiary: #73788d,
+  border-subtle: #282b3a,
+  border-strong: #373b4e,
+  accent: #a296ff,
+  accent-soft: #292541,
+  focus-ring: #a296ff,
+  avatar-bg: #292541,
+  avatar-border: #3a345e,
+  avatar-text: #c0b7ff,
+  hero-bg: linear-gradient(112deg, #24214c 0%, #413b82 55%, #5b4db0 100%),
+  hero-border: #413b82,
+);
+
+@mixin emit-theme($theme) {
+  @each $name, $value in $theme {
+    --#{$name}: #{$value};
+  }
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  @include emit-theme($light-theme);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  @include emit-theme($dark-theme);
+}

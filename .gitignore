@@ -1,0 +1,24 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+**/dist/
+**/coverage/
+**/.vite/
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+
+# Local development data
+*.pid
+*.seed

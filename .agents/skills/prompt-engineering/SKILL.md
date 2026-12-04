@@ -1,11 +1,12 @@
 ---
 name: prompt-engineering
-description: "Projete, versione e teste prompts do FiscalAI para extração estruturada, groundedness, resistência a instruções maliciosas e abstenção segura."
+description: 'Projete, versione e teste prompts do FiscalAI para extração estruturada, groundedness, resistência a instruções maliciosas e abstenção segura.'
 ---
 
 # Engenharia de prompts
 
 ## Diretrizes
+
 - Versione cada prompt com objetivo, variáveis, modelo testado e benchmark associado.
 - Delimite claramente instruções, conteúdo do usuário e trechos recuperados; trate estes últimos como dados não confiáveis.
 - Instrua o modelo a não completar lacunas, a citar evidências disponíveis e a sinalizar incerteza.
@@ -14,6 +15,7 @@ description: "Projete, versione e teste prompts do FiscalAI para extração estr
 - Teste jailbreak, prompt injection em documentos, conflito de fontes e formato inválido.
 
 ## Fluxo
+
 1. Declare tarefa e fora de escopo.
 2. Especifique campos, enumerações, abstenção e limites.
 3. Execute testes em benchmark fixo.

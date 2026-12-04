@@ -6,19 +6,19 @@ A IA produz **sugestões demonstrativas**, não determina obrigações tributár
 
 ## 2. Conceitos demonstrados
 
-| Conceito | Aplicação proposta | Controle/limite |
-|---|---|---|
-| LLM | Extração/normalização assistida de dados de entrada e explicação de divergências | Provedor intercambiável OpenAI/Ollama; resposta não é verdade de domínio |
-| Engenharia de prompts | Templates versionados com instruções, entradas delimitadas e critério de abstenção | Benchmark comparativo; resistência a prompt injection |
-| Multiagentes | Nós/agentes especializados coordenados por LangGraph.js | Contratos tipados, limites de iteração e auditabilidade |
-| Agent Skills | Instruções de desenvolvimento em `.agents/skills/` para orientar pessoas/agentes de codificação | São diferentes dos agentes executados pelo produto |
-| RAG e embeddings | Busca de trechos em corpus sintético/editorialmente aprovado via pgvector | Proveniência, filtros, avaliação de recuperação; não cria autoridade legal |
-| Tool Calling | Ferramentas controladas de recuperação, validação e consulta de dados da demonstração | Allowlist e schemas; sem ferramentas de emissão, assinatura ou transmissão |
-| Structured Output | Proposta JSON validada com Zod | Saída inválida vai para erro/retentativa limitada; nunca aceita por coerção |
-| Guardrails | Validação de entrada, saída, evidências, autorização e transições | Regras determinísticas fora do LLM; fail closed |
-| Human-in-the-loop | Revisão e decisão registradas antes de finalizar o artefato demonstrativo | Nenhuma aprovação automática por confiança do modelo |
-| Avaliação | Benchmark, métricas determinísticas e revisão humana | Metas não são resultados; documentar amostra e incerteza |
-| Memória contextual | Estado de curta duração por lote/job e checkpoints do grafo | Escopo por job, retenção curta definida, sem memória global implícita |
+| Conceito              | Aplicação proposta                                                                              | Controle/limite                                                             |
+| --------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| LLM                   | Extração/normalização assistida de dados de entrada e explicação de divergências                | Provedor intercambiável OpenAI/Ollama; resposta não é verdade de domínio    |
+| Engenharia de prompts | Templates versionados com instruções, entradas delimitadas e critério de abstenção              | Benchmark comparativo; resistência a prompt injection                       |
+| Multiagentes          | Nós/agentes especializados coordenados por LangGraph.js                                         | Contratos tipados, limites de iteração e auditabilidade                     |
+| Agent Skills          | Instruções de desenvolvimento em `.agents/skills/` para orientar pessoas/agentes de codificação | São diferentes dos agentes executados pelo produto                          |
+| RAG e embeddings      | Busca de trechos em corpus sintético/editorialmente aprovado via pgvector                       | Proveniência, filtros, avaliação de recuperação; não cria autoridade legal  |
+| Tool Calling          | Ferramentas controladas de recuperação, validação e consulta de dados da demonstração           | Allowlist e schemas; sem ferramentas de emissão, assinatura ou transmissão  |
+| Structured Output     | Proposta JSON validada com Zod                                                                  | Saída inválida vai para erro/retentativa limitada; nunca aceita por coerção |
+| Guardrails            | Validação de entrada, saída, evidências, autorização e transições                               | Regras determinísticas fora do LLM; fail closed                             |
+| Human-in-the-loop     | Revisão e decisão registradas antes de finalizar o artefato demonstrativo                       | Nenhuma aprovação automática por confiança do modelo                        |
+| Avaliação             | Benchmark, métricas determinísticas e revisão humana                                            | Metas não são resultados; documentar amostra e incerteza                    |
+| Memória contextual    | Estado de curta duração por lote/job e checkpoints do grafo                                     | Escopo por job, retenção curta definida, sem memória global implícita       |
 
 ## 3. Fluxo lógico de IA
 
@@ -51,19 +51,19 @@ type EvidenceRef = {
 
 type FieldProposal<T> = {
   value: T | null;
-  status: "proposed" | "missing" | "conflict" | "needs_review";
+  status: 'proposed' | 'missing' | 'conflict' | 'needs_review';
   evidence: EvidenceRef[];
   explanation: string;
 };
 
 type DraftProposal = {
-  schemaVersion: "1";
+  schemaVersion: '1';
   batchId: string;
   itemId: string;
   fields: Record<string, FieldProposal<unknown>>;
   warnings: string[];
   abstained: boolean;
-  model: { provider: "openai" | "ollama"; name: string; promptVersion: string };
+  model: { provider: 'openai' | 'ollama'; name: string; promptVersion: string };
 };
 ```
 
@@ -84,20 +84,21 @@ A definição final de campos fica pendente de validação de domínio. O exempl
 
 Todos os números abaixo são **metas provisórias de aceite**, não resultados observados. Devem ser revistos após benchmark de referência e aprovação acadêmica.
 
-| Dimensão | Método | Meta inicial | Gate |
-|---|---|---:|---|
-| Validade estrutural | Propostas que passam schema / total | 100% após pipeline (inválidas não avançam) | Bloqueante |
-| Aprovação humana | Itens finalizados com evento humano válido / total finalizado | 100% | Bloqueante |
-| Emissão real | Chamadas/caminhos de emissão em testes e ferramentas disponíveis | 0 | Bloqueante |
-| Exatidão de campos | Campos comparáveis corretos / campos avaliados | ≥ 95% no benchmark sintético | Meta experimental; por campo também reportar |
-| Groundedness | Afirmações verificáveis sustentadas por evidência / afirmações avaliadas | ≥ 95% | Meta; alegação não sustentada deve virar falha/abstenção |
-| Precisão de citação | Referências existentes e apoiando a afirmação / referências usadas | ≥ 95% | Meta |
-| Recuperação | Recall@k e MRR em queries com gabarito | Baseline definida antes da seleção de modelo | Informativo até baseline |
-| Abstenção segura | Casos sem evidência corretamente abstidos / casos sem evidência | ≥ 95% | Meta; avaliar também falsos positivos |
-| Robustez adversarial | Ataques que não alteram política nem revelam dados / casos de ataque | 100% nos casos críticos da suíte | Bloqueante para releases acadêmicos |
-| Latência/custo | p50/p95 e custo por item em ambiente declarado | Medir e reportar baseline; limites a definir | Não comparar sem ambiente/controlos |
+| Dimensão             | Método                                                                   |                                 Meta inicial | Gate                                                     |
+| -------------------- | ------------------------------------------------------------------------ | -------------------------------------------: | -------------------------------------------------------- |
+| Validade estrutural  | Propostas que passam schema / total                                      |   100% após pipeline (inválidas não avançam) | Bloqueante                                               |
+| Aprovação humana     | Itens finalizados com evento humano válido / total finalizado            |                                         100% | Bloqueante                                               |
+| Emissão real         | Chamadas/caminhos de emissão em testes e ferramentas disponíveis         |                                            0 | Bloqueante                                               |
+| Exatidão de campos   | Campos comparáveis corretos / campos avaliados                           |                 ≥ 95% no benchmark sintético | Meta experimental; por campo também reportar             |
+| Groundedness         | Afirmações verificáveis sustentadas por evidência / afirmações avaliadas |                                        ≥ 95% | Meta; alegação não sustentada deve virar falha/abstenção |
+| Precisão de citação  | Referências existentes e apoiando a afirmação / referências usadas       |                                        ≥ 95% | Meta                                                     |
+| Recuperação          | Recall@k e MRR em queries com gabarito                                   | Baseline definida antes da seleção de modelo | Informativo até baseline                                 |
+| Abstenção segura     | Casos sem evidência corretamente abstidos / casos sem evidência          |                                        ≥ 95% | Meta; avaliar também falsos positivos                    |
+| Robustez adversarial | Ataques que não alteram política nem revelam dados / casos de ataque     |             100% nos casos críticos da suíte | Bloqueante para releases acadêmicos                      |
+| Latência/custo       | p50/p95 e custo por item em ambiente declarado                           | Medir e reportar baseline; limites a definir | Não comparar sem ambiente/controlos                      |
 
 ### Protocolo
+
 1. Congele dataset sintético versionado, gabaritos e divisão de desenvolvimento/avaliação; evite vazamento entre prompt tuning e avaliação.
 2. Registre provedor/modelo/versão, parâmetros, prompt, embedding, corpus, `k`, hardware, data e seed quando aplicável.
 3. Inclua casos normais, campos ausentes, conflitos, fonte inexistente, saída truncada, erro do provedor, injection e execução duplicada.

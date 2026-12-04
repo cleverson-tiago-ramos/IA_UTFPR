@@ -19,7 +19,7 @@ Investigar como LLMs, engenharia de prompts, arquitetura multiagente, RAG, embed
 - **Infraestrutura:** Docker Compose.
 - **Testes:** Vitest e Supertest.
 
-A etapa atual consolida arquitetura e documentação; não implementa funcionalidades de negócio. As pastas `fiscal-ai-front/`, `fiscal-ai-back/` e `infrastructure/` estão preparadas para etapas futuras, mas ainda não possuem aplicação configurada.
+A fundação técnica e a infraestrutura local estão configuradas. As páginas de produto permanecem vazias e informativas: processamento de lotes, notas, agentes de IA, RAG e demais funcionalidades de negócio ainda não foram implementadas.
 
 ## Estrutura do repositório
 
@@ -27,7 +27,8 @@ A etapa atual consolida arquitetura e documentação; não implementa funcionali
 .agents/skills/     Skills de desenvolvimento para orientar trabalho técnico
 fiscal-ai-front/    Aplicação web (estrutura futura)
 fiscal-ai-back/     API e worker (estrutura futura)
-infrastructure/     Compose e infraestrutura local (estrutura futura)
+docker-compose.yml  PostgreSQL/pgvector e Redis para desenvolvimento local
+infrastructure/     Configurações/Dockerfiles adicionais (etapas futuras)
 knowledge-base/     Corpus sintético/aprovado e benchmarks (estrutura futura)
 datasets/           Dados de demonstração (usar exclusivamente dados fictícios)
 docs/               Arquitetura, requisitos, banco, IA e roadmap
@@ -55,6 +56,103 @@ As Skills de `.agents/skills/` orientam pessoas e agentes de codificação. Não
 7. Saídas de IA são sugestões não confiáveis, validadas estruturalmente e por guardrails.
 8. Separação modular, SOLID e complexidade proporcional à necessidade.
 
+## Requisitos locais
+
+- macOS/Linux com Node.js 24 ou compatível com [.tool-versions](.tool-versions) e npm.
+- Docker Engine e Docker Compose; o ambiente validado nesta etapa usa Colima em macOS ARM64.
+- Portas locais livres: `5175` (Vite), `3005` (API), `5435` (PostgreSQL), `6385` (Redis). `11434` está reservada para uma possível configuração futura do Ollama, que não é iniciada nesta etapa.
+
+## Instalação e execução
+
+Os comandos abaixo mantêm front-end e back-end nativos no macOS; somente PostgreSQL e Redis são executados em containers. Execute cada servidor em um terminal separado.
+
+### 1. Subir as dependências locais
+
+Na raiz do repositório, copie `.env.example` para `.env` se quiser configurar os valores de Compose. Os valores padrão são exclusivos para desenvolvimento local e não devem ser reutilizados em ambientes compartilhados.
+
+```sh
+docker compose up -d postgres redis
+docker compose ps
+```
+
+### 2. Preparar e iniciar a API
+
+```sh
+cd fiscal-ai-back
+cp .env.example .env
+npm ci
+npm run migrate
+npm run dev
+```
+
+A API escuta somente em `127.0.0.1:3005`. A migration é idempotente: migrations já registradas não são reaplicadas; checksum divergente interrompe a execução.
+
+### 3. Preparar e iniciar a interface
+
+Em outro terminal:
+
+```sh
+cd fiscal-ai-front
+cp .env.example .env
+npm ci
+npm run dev
+```
+
+Acesse `http://127.0.0.1:5175`. O Vite usa `strictPort` e encaminha `/api/*` para a API na porta `3005`.
+
+### 4. Validar as aplicações
+
+Execute em cada pasta (`fiscal-ai-back/` e `fiscal-ai-front/`):
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run format:check
+```
+
+Na API, `npm start` inicia o artefato de produção gerado por `npm run build`; `npm run migrate` aplica migrations pendentes. Não há servidor de negócio no front-end além do Vite.
+
+### 5. Encerrar somente os serviços do FiscalAI
+
+```sh
+docker compose stop postgres redis
+```
+
+Os volumes nomeados são persistentes. Não use comandos globais de remoção de containers/volumes ao trabalhar com outros projetos.
+
+## Endpoints da API
+
+- `GET http://127.0.0.1:3005/api/v1/health` — liveness da API.
+- `GET http://127.0.0.1:3005/api/v1/ready` — disponibilidade de PostgreSQL e Redis; retorna `503` quando alguma dependência está indisponível.
+- `http://127.0.0.1:3005/docs` — documentação OpenAPI/Swagger.
+- Pela interface, `http://127.0.0.1:5175/api/v1/health` valida o proxy Vite até a API.
+
+## Variáveis de ambiente
+
+- **`.env.example` (raiz):** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` — Compose local; defaults fictícios, limitados a loopback.
+- **`fiscal-ai-back/.env.example`:** `NODE_ENV`, `PORT`, `CORS_ORIGIN`, `DATABASE_URL`, `REDIS_URL`, `LOG_LEVEL`, `OLLAMA_BASE_URL` — configuração validada pela API; porta padrão `3005`.
+- **`fiscal-ai-front/.env.example`:** `VITE_API_BASE_URL` — base HTTP da interface; padrão `/api/v1`.
+
+Os arquivos `.env` reais são ignorados pelo Git. Não coloque credenciais, chaves ou dados pessoais reais em exemplos ou no repositório. `OLLAMA_BASE_URL` documenta o endereço futuro; nenhum container Ollama, modelo ou chamada paga de IA foi iniciado.
+
+Se alterar `POSTGRES_DB`, `POSTGRES_USER` ou `POSTGRES_PASSWORD` no ambiente do Compose, atualize também a `DATABASE_URL` do back-end para corresponder. Os valores exemplificados são fictícios e exclusivos da máquina local; não são credenciais para compartilhar ou reutilizar.
+
+## Fundação entregue e validação executada
+
+Validação realizada em 04/12/2026 no ambiente local Node.js 24.22.3/npm 11.19.1, Docker 28.5.1 e Compose 5.8.0:
+
+- **Instalação npm:** back-end e front-end instalados; ambas as auditorias reportaram 0 vulnerabilidades.
+- **Typecheck, ESLint, build e Prettier:** aprovados nas duas aplicações.
+- **Vitest:** back-end 4/4; front-end 1/1.
+- **Docker Compose:** `docker compose config --quiet` válido; PostgreSQL e Redis em estado `healthy`.
+- **Migration/pgvector:** aplicada; reexecução ignorada; extensão `vector` versão `0.8.7` confirmada.
+- **Health/readiness/Swagger:** liveness `200`, readiness `200` com PostgreSQL/Redis disponíveis e Swagger `200`.
+- **Integração front-end → API:** Vite `200`, proxy `/api/v1/health` `200` e indicador visual conectado.
+
+Os resultados são os observados nesta execução, não uma garantia de execução em outro host. Nenhuma IA externa foi chamada, nenhum modelo foi baixado e não houve implementação fiscal.
+
 ## Skills de desenvolvimento
 
 Consulte a Skill correspondente antes de implementar mudanças: `ai-agents`, `ai-evaluation`, `docker`, `fiscal-domain`, `langchain-js`, `langgraph-js`, `node-express`, `postgresql`, `prompt-engineering`, `rag-engineering`, `react-typescript`, `redis-bullmq`, `typescript` e `software-architecture`. Skills antigas de Android, React Native e Python permanecem no repositório, mas não fazem parte da stack FiscalAI.
@@ -70,4 +168,4 @@ Consulte a Skill correspondente antes de implementar mudanças: `ai-agents`, `ai
 
 ## Status
 
-**Etapa atual: planejamento arquitetural e documentação.** Não há funcionalidades implementadas nem resultados quantitativos de avaliação; metas documentadas são critérios iniciais, não medições.
+**Etapa 2 concluída: fundação técnica e infraestrutura local.** Ainda não existem funcionalidades de negócio, agentes de runtime, corpus RAG ou resultados quantitativos de avaliação. Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para pendências e próximas etapas.

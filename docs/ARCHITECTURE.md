@@ -4,7 +4,7 @@
 
 FiscalAI é um produto acadêmico para preparar **rascunhos demonstrativos** de documentos fiscais em lote a partir de dados sintéticos. Não calcula obrigações fiscais oficiais, não assina, não emite e não transmite documentos para qualquer autoridade. A aprovação humana é obrigatória para confirmar a geração de um artefato demonstrativo e não habilita emissão real.
 
-A estrutura atual contém pastas-base vazias (`fiscal-ai-front/`, `fiscal-ai-back/`, `infrastructure/`, `knowledge-base/` e `docs/`). Portanto, esta arquitetura é uma proposta inicial; não pressupõe implementação, banco, autenticação ou infraestrutura já configurados.
+A fundação da arquitetura foi implementada na Etapa 2: aplicação React/Vite, API Express, arquivos de migration e Compose local para PostgreSQL/pgvector e Redis. BullMQ está instalado, mas filas/workers não estão ativos; os módulos de negócio, agentes e integração RAG permanecem futuros. A configuração local não representa ambiente de produção.
 
 ## 2. Decisões arquiteturais
 
@@ -16,6 +16,7 @@ A estrutura atual contém pastas-base vazias (`fiscal-ai-front/`, `fiscal-ai-bac
 - **Validação em runtime com Zod**: fronteiras HTTP, mensagens de fila e saída de modelos são validadas; tipos TypeScript não substituem validação.
 - **Human-in-the-loop obrigatório**: saídas ficam em estado de revisão; sem aprovação não há finalização do rascunho. Não existe etapa de emissão.
 - **Privacidade desde o desenho**: dados fictícios, menor privilégio, retenção explícita e sem segredos em prompts, logs, banco de exemplos ou repositório.
+- **Desenvolvimento nativo local**: front-end em `127.0.0.1:5175` e API em `127.0.0.1:3005`; somente PostgreSQL (`127.0.0.1:5435`) e Redis (`127.0.0.1:6385`) executam em containers.
 
 ## 3. Visão de componentes
 
@@ -66,32 +67,39 @@ fiscal-ai-back/
     infrastructure/      # PostgreSQL, Redis, logging, config
     shared/              # erros, schemas e contratos internos
     test/                # fixtures e utilitários
-  migrations/
+    db/                  # mecanismo de migrations
+  migrations/            # SQL versionado; inicial habilita pgvector
+  tests/                 # testes HTTP com Vitest/Supertest
 
-infrastructure/          # compose local, Dockerfiles, exemplos de ambiente
+docker-compose.yml       # Compose local (na raiz do repositório)
+infrastructure/          # Dockerfiles/configurações adicionais futuras
 knowledge-base/          # fontes sintéticas/aprovadas, metadados e avaliação
 ```
 
-A estrutura é referência para scaffolding futuro; criar pastas não implica adoção de framework ou ORM específico.
+A estrutura implementada cobre o bootstrap técnico, health/readiness, configuração, logs, conexões e migração de extensão. Os módulos listados para batches, drafts, approvals, knowledge e evaluations são organização prevista, ainda sem lógica de negócio.
 
 ## 5. Fronteiras e responsabilidades
 
 ### Front-end
+
 - Apresenta lotes, progresso, evidências, divergências, avisos e revisão.
 - Não contém chaves ou regras de autoridade; não decide se uma saída é fiscalmente válida.
 - Tipos de rede são validados em runtime; componentes contemplam carregamento, vazio, falha e confirmação.
 
 ### API Express
+
 - Autentica/autorização quando definida, valida request com Zod e executa casos de uso.
 - Persiste lote e cria job; retorna identificador para consulta assíncrona.
 - Controla transições permitidas e aprovação humana; não chama LLM no caminho síncrono de geração.
 
 ### Worker e IA
+
 - Consome job idempotente, recupera apenas contexto autorizado, executa grafo com limites e persiste resultado estruturado.
 - LLM propõe dados; validadores determinísticos checam formato e completude. Contradições/ausências viram revisão ou abstenção.
 - Ferramentas são allowlist, com schemas, timeout e autorização. Nenhuma ferramenta de emissão ou transmissão existe.
 
 ### Persistência
+
 - PostgreSQL guarda entidades transacionais, estado, auditoria e resultados.
 - pgvector apoia busca semântica de corpus revisado. Redis coordena filas, não substitui estado durável.
 
@@ -102,6 +110,8 @@ A estrutura é referência para scaffolding futuro; criar pastas não implica ad
 - Worker ↔ grafo: estado tipado e validado; nós retornam resultados declarativos, evidências e alertas.
 - Grafo ↔ modelo: adaptador independente de fornecedor, prompt versionado e saída estruturada validada com Zod.
 - Detalhes e payloads normativos dos agentes: `docs/AGENTS_ARCHITECTURE.md`.
+
+Na fundação entregue, apenas health/readiness está ativo. O Vite encaminha `/api/*` à API para evitar CORS no fluxo local do browser; `CORS_ORIGIN` também é validado no servidor para futuras origens autorizadas.
 
 ## 7. Segurança, confiabilidade e qualidade
 
@@ -114,4 +124,4 @@ A estrutura é referência para scaffolding futuro; criar pastas não implica ad
 
 ## 8. Decisões ainda abertas
 
-Autenticação/autorização, ORM ou acesso SQL, provedor de identidade, hospedagem, estratégia de arquivos, tamanho/modelo de embedding, provedor padrão de LLM, telemetria e política definitiva de retenção precisam ser decididos antes de produção. Não selecionar valores silenciosamente.
+Autenticação/autorização, ORM ou acesso SQL, provedor de identidade, hospedagem, estratégia de arquivos, tamanho/modelo de embedding, provedor padrão de LLM, telemetria e política definitiva de retenção precisam ser decididos antes de produção. Não selecionar valores silenciosamente. Ollama está somente anotado por `OLLAMA_BASE_URL`; não há serviço na porta 11434 nesta etapa.

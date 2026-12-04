@@ -1,11 +1,12 @@
 ---
 name: typescript
-description: "Aplique TypeScript estrito, modelagem de tipos, contratos compartilhados e validação runtime no front-end e back-end do FiscalAI."
+description: 'Aplique TypeScript estrito, modelagem de tipos, contratos compartilhados e validação runtime no front-end e back-end do FiscalAI.'
 ---
 
 # TypeScript no FiscalAI
 
 ## Diretrizes
+
 - Use `strict` e evite `any`; prefira tipos discriminados para estados e resultados.
 - Tipos compartilhados documentam contratos, mas não devem criar dependência acoplada entre runtime do front e back.
 - Valide entrada externa com Zod e derive tipos quando isso evitar divergência.
@@ -14,6 +15,7 @@ description: "Aplique TypeScript estrito, modelagem de tipos, contratos comparti
 - Não adicionar lógica tributária nem dados reais ao compilar tipos ou exemplos.
 
 ## Fluxo
+
 1. Identifique fronteiras entre módulos.
 2. Modele estados válidos e transições explícitas.
 3. Valide contratos em runtime.

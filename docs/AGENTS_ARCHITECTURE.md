@@ -24,17 +24,17 @@ Evitar agente supervisor que delega livremente ou ciclos sem limite. Nós podem 
 
 ```ts
 type AgentState = {
-  contractVersion: "1";
+  contractVersion: '1';
   batchId: string;
   jobId: string;
   itemId: string;
-  inputRef: string;                  // referência ao registro persistido
+  inputRef: string; // referência ao registro persistido
   normalized: Record<string, unknown> | null;
   evidence: EvidenceRef[];
   proposal: DraftProposal | null;
   warnings: AgentWarning[];
-  status: "running" | "review_required" | "abstained" | "failed" | "finalized_demo";
-  trace: AgentTrace[];                // metadados redigidos
+  status: 'running' | 'review_required' | 'abstained' | 'failed' | 'finalized_demo';
+  trace: AgentTrace[]; // metadados redigidos
 };
 
 type EvidenceRef = {
@@ -46,14 +46,14 @@ type EvidenceRef = {
 
 type AgentWarning = {
   code: string;
-  severity: "info" | "warning" | "blocking";
+  severity: 'info' | 'warning' | 'blocking';
   message: string;
   field?: string;
 };
 
 type AgentTrace = {
   node: string;
-  status: "started" | "completed" | "failed" | "skipped";
+  status: 'started' | 'completed' | 'failed' | 'skipped';
   startedAt: string;
   durationMs?: number;
   promptVersion?: string;
@@ -64,15 +64,15 @@ Tipos são ilustrativos; os contratos executáveis deverão ser Zod, versionados
 
 ## 4. Contratos por nó
 
-| Nó/agente | Entrada | Saída | Falha/abstenção |
-|---|---|---|---|
-| Orquestrador | `batchId`, `jobId`, correlação | item selecionado e estado inicial | inválido → falha tipada; item repetido → resultado idempotente |
-| Normalizador | referência de entrada validada | campos canônicos, proveniência e ausências | entrada não conforme → `needs_input`; não completar |
-| Recuperador | consulta derivada de campos permitidos e filtro aprovado | `EvidenceRef[]`, query metadata | zero resultado → lista vazia e alerta; erro de vetor → falha recuperável |
-| Proposta | dados normalizados, evidências limitadas, prompt versionado | `DraftProposal` estruturada | schema inválido após retry limitado → `failed`; ausência → `abstained` |
-| Validador | proposta + evidências | `pass`, `review_required` ou `abstained`, alertas | referência falsa, campo proibido ou segurança falha → bloqueio |
-| Revisor humano | proposal ID, decisão, identidade autenticada | evento aprovado/rejeitado/pedido de ajuste | sem autorização ou versão desatualizada → rejeitar; decisão não vem do modelo |
-| Finalizador | proposta validada + evento humano válido | rascunho demonstrativo finalizado | aprovação ausente → bloquear; nunca chamar serviço externo |
+| Nó/agente      | Entrada                                                     | Saída                                             | Falha/abstenção                                                               |
+| -------------- | ----------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Orquestrador   | `batchId`, `jobId`, correlação                              | item selecionado e estado inicial                 | inválido → falha tipada; item repetido → resultado idempotente                |
+| Normalizador   | referência de entrada validada                              | campos canônicos, proveniência e ausências        | entrada não conforme → `needs_input`; não completar                           |
+| Recuperador    | consulta derivada de campos permitidos e filtro aprovado    | `EvidenceRef[]`, query metadata                   | zero resultado → lista vazia e alerta; erro de vetor → falha recuperável      |
+| Proposta       | dados normalizados, evidências limitadas, prompt versionado | `DraftProposal` estruturada                       | schema inválido após retry limitado → `failed`; ausência → `abstained`        |
+| Validador      | proposta + evidências                                       | `pass`, `review_required` ou `abstained`, alertas | referência falsa, campo proibido ou segurança falha → bloqueio                |
+| Revisor humano | proposal ID, decisão, identidade autenticada                | evento aprovado/rejeitado/pedido de ajuste        | sem autorização ou versão desatualizada → rejeitar; decisão não vem do modelo |
+| Finalizador    | proposta validada + evento humano válido                    | rascunho demonstrativo finalizado                 | aprovação ausente → bloquear; nunca chamar serviço externo                    |
 
 Todos os nós retornam envelope interno com `jobId`, `itemId`, `contractVersion`, resultado e erro tipado quando necessário. Segredos, stack trace e conteúdo completo do prompt não entram no contrato de evento.
 
@@ -82,8 +82,8 @@ Mensagem lógica versionada; payload mínimo com IDs, não cópia do lote:
 
 ```ts
 type GenerateBatchJob = {
-  name: "fiscalai.batch.generate";
-  contractVersion: "1";
+  name: 'fiscalai.batch.generate';
+  contractVersion: '1';
   jobId: string;
   batchId: string;
   correlationId: string;

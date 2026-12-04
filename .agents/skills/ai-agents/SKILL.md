@@ -1,14 +1,16 @@
 ---
 name: ai-agents
-description: "Projete e revise agentes de IA do produto FiscalAI, seus papéis, estado, contratos, limites de autonomia e handoffs entre agentes."
+description: 'Projete e revise agentes de IA do produto FiscalAI, seus papéis, estado, contratos, limites de autonomia e handoffs entre agentes.'
 ---
 
 # Agentes de IA do produto FiscalAI
 
 ## Escopo
+
 Esta Skill orienta desenvolvimento e revisão técnica dos agentes executados pelo FiscalAI. Não representa um agente executável e não deve ser confundida com os agentes do grafo LangGraph.
 
 ## Diretrizes
+
 - Um agente por responsabilidade explícita; prefira fluxo determinístico quando não houver necessidade de decisão probabilística.
 - Compartilhe estado tipado e mínimo, com identificadores de correlação e referências rastreáveis.
 - Contratos de entrada/saída devem ser versionados, validados com Zod e independentes do fornecedor do modelo.
@@ -18,6 +20,7 @@ Esta Skill orienta desenvolvimento e revisão técnica dos agentes executados pe
 - Torne retries idempotentes e diferencie erro transitório de erro de domínio.
 
 ## Fluxo
+
 1. Leia `docs/AGENTS_ARCHITECTURE.md` e `docs/AI_CONCEPTS.md`.
 2. Defina objetivo, contrato, dados permitidos, ferramentas e condições de parada.
 3. Valide entrada e saída com schemas; mantenha proveniência de cada sugestão.

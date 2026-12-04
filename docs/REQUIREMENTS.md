@@ -16,33 +16,43 @@ Perfis e autenticação são requisito a definir antes de qualquer implantação
 ## 3. Requisitos funcionais
 
 ### RF-01 — Dados de demonstração
+
 Aceitar somente arquivos/entradas estruturados conforme schema publicado e usar fixtures sintéticas. A interface e os resultados devem identificar explicitamente conteúdo fictício.
 
 ### RF-02 — Submissão em lote
+
 Permitir submeter um lote, validar campos e retornar `batchId`/`jobId`. Erros por registro devem ser rastreáveis sem impedir relatório de validação do restante, conforme política de lote definida.
 
 ### RF-03 — Processamento assíncrono
+
 Processar lotes via BullMQ em worker independente, expor estado e progresso e permitir consulta sem manter conexão HTTP longa.
 
 ### RF-04 — Geração assistida
+
 Usar grafo multiagente para produzir proposta estruturada de rascunho. Campos ausentes, inconsistências e falta de evidência devem ser sinalizados; o sistema não pode inventar informação.
 
 ### RF-05 — Evidências RAG
+
 Recuperar somente chunks de fontes aprovadas para demonstração e exibir fonte/trecho/metadados associados. Ausência de evidência deve resultar em abstenção ou alerta.
 
 ### RF-06 — Revisão humana
+
 Exigir decisão explícita de revisor sobre cada proposta antes de finalizar artefato demonstrativo. Exibir conteúdo, mudanças, incertezas e evidências; registrar ator, decisão e horário.
 
 ### RF-07 — Histórico e rastreabilidade
+
 Consultar estado do lote, resultado por item, versão do prompt/modelo, referências recuperadas, alertas, avaliação e eventos de aprovação, respeitando retenção definida.
 
 ### RF-08 — Avaliação de IA
+
 Executar benchmark sintético versionado para comparar modelos/prompts/RAG e persistir métricas e falhas por caso.
 
 ### RF-09 — Configuração do modelo
+
 Permitir escolher adaptador OpenAI ou Ollama por configuração segura; a aplicação deve informar indisponibilidade sem expor credenciais e permitir substituição por mock em testes.
 
 ### RF-10 — Bloqueio de emissão real
+
 Não disponibilizar endpoint, ferramenta, botão ou integração que assine, emita ou transmita documentos fiscais. Conteúdo de demonstração não deve ser exportado de forma a insinuar validade fiscal.
 
 ## 4. Requisitos não funcionais

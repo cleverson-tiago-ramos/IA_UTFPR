@@ -1,0 +1,52 @@
+name: fiscalai
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: fiscalai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fiscalai}
+      POSTGRES_USER: ${POSTGRES_USER:-fiscalai_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fiscalai_local_only}
+    ports:
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - fiscalai-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - fiscalai-local
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: fiscalai-redis
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--save', '60', '1']
+    ports:
+      - '127.0.0.1:6385:6379'
+    volumes:
+      - fiscalai-redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    networks:
+      - fiscalai-local
+
+volumes:
+  fiscalai-postgres-data:
+    name: fiscalai-postgres-data
+  fiscalai-redis-data:
+    name: fiscalai-redis-data
+
+networks:
+  fiscalai-local:
+    name: fiscalai-local
+    driver: bridge
