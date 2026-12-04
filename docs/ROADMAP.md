@@ -37,7 +37,25 @@ Este roadmap prioriza decisões e evidências antes de implementar domínio. As 
 
 Comandos de instalação/execução, portas e variáveis estão em `README.md`. PostgreSQL/Redis permanecem iniciados pelo Compose; front-end e API são processos nativos do macOS.
 
-## Fase 2 — Dados sintéticos e processamento assíncrono
+## Fase 2 — Modelagem de dados e persistência (concluída)
+
+- [x] Preservar migrations anteriores e adicionar migrations versionadas para usuários, empresas, clientes, produtos, arquivos, lotes, jobs e itens.
+- [x] Modelar agentes, prompts/versões, perfis de embedding, execuções, propostas, documentos/chunks da base de conhecimento, validações, revisões, documentos fiscais simulados/itens, avaliações e auditoria.
+- [x] Aplicar UUID, FKs compostas de escopo, constraints, índices, timestamps com timezone e `NUMERIC` para valores financeiros.
+- [x] Configurar `vector` sem dimensão global e validar dimensão por perfil/modelo selecionado.
+- [x] Implementar repositories `pg`, schemas Zod, paginação, filtros, transações e erros persistentes tipados.
+- [x] Criar seed transacional e idempotente, limitado ao ambiente/banco local de desenvolvimento.
+- [x] Garantir no banco que proposta revisada é imutável, revisões/auditoria são append-only e documento `approved_demo` exige review de revisor autorizado.
+- [x] Testar migration/reexecução, constraints, integridade, transação/rollback, paginação, repositories, seed e dimensão de vetor em banco `fiscalai_test` isolado.
+- [x] Criar `docs/ER_DIAGRAM.md` e atualizar documentação do schema e dos comandos.
+
+**Validação observada:** migrations 002–004 aplicadas no banco local do FiscalAI; reexecução ignorou todas; extensão `vector` presente. Suíte PostgreSQL isolada: 11 testes passaram. Typecheck, ESLint, Prettier, suíte unitária (4 testes) e build do back-end aprovados; typecheck, ESLint, Prettier, testes (1) e build do front-end aprovados. Os resultados completos da execução atual estão registrados no relatório final desta etapa.
+
+Inspeção do schema local encontrou 23 tabelas de domínio/configuração/auditoria, 35 FKs e 24 triggers. O seed foi executado duas vezes no banco local: 1 usuário, 2 empresas, 3 clientes, 3 produtos, 2 agentes e 2 prompts; zero execuções e zero documentos simulados.
+
+**Fora do escopo ainda:** endpoints CRUD, importação/armazenamento de arquivos, execução BullMQ, transições de negócio, agentes de runtime, RAG, avaliação executável e processamento fiscal em lote.
+
+## Fase 3 — Dados sintéticos e processamento assíncrono
 
 - Definir schema demonstrativo e gerador/fixtures sintéticas revisadas.
 - Implementar submissão e consulta de lote com API versionada.
@@ -46,7 +64,7 @@ Comandos de instalação/execução, portas e variáveis estão em `README.md`. 
 
 **Gate:** fluxo API→fila→worker→PostgreSQL validado em testes; sem IA ou emissão.
 
-## Fase 3 — IA estruturada e guardrails
+## Fase 4 — IA estruturada e guardrails
 
 - Avaliar baseline com modelo simulado e conjunto congelado.
 - Implementar adaptador LangChain.js e provedor configurável OpenAI/Ollama.
@@ -55,7 +73,7 @@ Comandos de instalação/execução, portas e variáveis estão em `README.md`. 
 
 **Gate:** schema, idempotência, ausência de evidência e segurança crítica aprovados.
 
-## Fase 4 — RAG e avaliação
+## Fase 5 — RAG e avaliação
 
 - Aprovar corpus sintético/editorial e registrar proveniência/licença.
 - Implementar ingestão, chunking, embeddings, pgvector e filtros.
@@ -64,7 +82,7 @@ Comandos de instalação/execução, portas e variáveis estão em `README.md`. 
 
 **Gate:** benchmark versionado, métricas reproduzíveis e decisões documentadas; nenhuma regra fiscal inventada.
 
-## Fase 5 — Revisão humana e demonstração ponta a ponta
+## Fase 6 — Revisão humana e demonstração ponta a ponta
 
 - Implementar tela de revisão com evidências, incertezas, diferenças, aprovar/rejeitar.
 - Persistir eventos de decisão e impedir finalização sem aprovação autorizada.
@@ -73,7 +91,7 @@ Comandos de instalação/execução, portas e variáveis estão em `README.md`. 
 
 **Gate:** aprovação humana em 100% dos itens finalizados; testes comprovam inexistência de caminho de emissão/transmissão.
 
-## Fase 6 — Endurecimento e entrega acadêmica
+## Fase 7 — Endurecimento e entrega acadêmica
 
 - Testes de integração, segurança, acessibilidade, carga controlada e recuperação de falha.
 - Documentar limitações, arquitetura real versus proposta, benchmark e reprodutibilidade.

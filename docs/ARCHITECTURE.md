@@ -57,6 +57,10 @@ fiscal-ai-back/
       approvals/         # revisão e decisão humana
       knowledge/         # ingestão e recuperação RAG
       evaluations/       # execução e resultados de avaliação
+      companies/         # cadastro e repositório de empresas demonstrativas
+      customers/         # cadastro e repositório de clientes sintéticos
+      products/          # catálogo com valores NUMERIC
+      reviews/           # contratos de revisão humana
     ai/
       graph/             # grafo LangGraph e estado
       agents/            # nós/agentes por responsabilidade
@@ -76,7 +80,7 @@ infrastructure/          # Dockerfiles/configurações adicionais futuras
 knowledge-base/          # fontes sintéticas/aprovadas, metadados e avaliação
 ```
 
-A estrutura implementada cobre o bootstrap técnico, health/readiness, configuração, logs, conexões e migração de extensão. Os módulos listados para batches, drafts, approvals, knowledge e evaluations são organização prevista, ainda sem lógica de negócio.
+A estrutura implementada cobre bootstrap, health/readiness, configuração, logs, conexões, migrations, cadastro de catálogos, persistência de lotes, revisão humana, seed e testes PostgreSQL. Os módulos de processamento efetivo, drafts/geração, approvals como fluxo de API, ingestão/recuperação RAG, filas e avaliações permanecem sem lógica de negócio.
 
 ## 5. Fronteiras e responsabilidades
 
@@ -102,6 +106,11 @@ A estrutura implementada cobre o bootstrap técnico, health/readiness, configura
 
 - PostgreSQL guarda entidades transacionais, estado, auditoria e resultados.
 - pgvector apoia busca semântica de corpus revisado. Redis coordena filas, não substitui estado durável.
+- Acesso implementado usa `pg` com repositories por interface, queries parametrizadas, transação explícita e erros sanitizados; nenhum ORM foi introduzido.
+- Migrations 002–004 implementam tabelas, constraints e triggers. O seed sintético é separado, idempotente, transacional e limitado a banco de desenvolvimento.
+- Um banco com sufixo autorizado de teste é isolado de `fiscalai`; testes de integração truncam somente `fiscalai_test`.
+
+Schema físico, estados, constraints, decisões de dimensão vector e cobertura de repositórios estão detalhados em `docs/DATABASE.md` e `docs/ER_DIAGRAM.md`.
 
 ## 6. Comunicação e contratos
 

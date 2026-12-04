@@ -16,7 +16,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "migrate": "tsx src/db/migrate.ts"
+    "test:integration": "vitest run tests/database.integration.test.ts",
+    "migrate": "tsx src/db/migrate.ts",
+    "seed:dev": "tsx src/db/seed.ts"
   },
   "dependencies": {
     "bullmq": "^6.7.12",
